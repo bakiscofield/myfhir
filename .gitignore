@@ -1,0 +1,8 @@
+target/
+*.class
+*.jar
+*.omod
+*.iml
+.idea/
+.claude/
+*.log

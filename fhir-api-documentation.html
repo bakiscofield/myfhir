@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyFHIR - Documentation API FHIR R4 Patient</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+        }
+        header h1 { font-size: 2.2em; margin-bottom: 8px; }
+        header p { font-size: 1.1em; opacity: 0.9; }
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-top: 12px;
+        }
+        .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+        nav {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        nav .container { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        nav a {
+            text-decoration: none;
+            color: #4a5568;
+            font-size: 0.9em;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        nav a:hover { background: #edf2f7; color: #2b6cb0; }
+        section { margin: 32px 0; }
+        h2 {
+            font-size: 1.5em;
+            color: #1a365d;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        h3 { font-size: 1.15em; color: #2d3748; margin: 20px 0 10px; }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+        }
+        .endpoint-card {
+            border-left: 4px solid #2b6cb0;
+        }
+        .endpoint-card.get { border-left-color: #38a169; }
+        .endpoint-card.post { border-left-color: #d69e2e; }
+        .endpoint-card.put { border-left-color: #dd6b20; }
+        .method-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.8em;
+            color: white;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        .method-badge.get { background: #38a169; }
+        .method-badge.post { background: #d69e2e; }
+        .method-badge.put { background: #dd6b20; }
+        .endpoint-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .url {
+            background: #1a202c;
+            color: #68d391;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.88em;
+            overflow-x: auto;
+            display: block;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+        pre {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 18px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.85em;
+            line-height: 1.5;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            margin: 12px 0;
+        }
+        pre .key { color: #90cdf4; }
+        pre .string { color: #68d391; }
+        pre .number { color: #fbd38d; }
+        pre .bool { color: #fc8181; }
+        pre .comment { color: #718096; font-style: italic; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.92em;
+        }
+        th {
+            background: #edf2f7;
+            text-align: left;
+            padding: 10px 14px;
+            font-weight: 600;
+            color: #4a5568;
+            border-bottom: 2px solid #cbd5e0;
+        }
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        tr:hover td { background: #f7fafc; }
+        code {
+            background: #edf2f7;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.88em;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            color: #c53030;
+        }
+        .info-box {
+            background: #ebf8ff;
+            border: 1px solid #bee3f8;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 16px 0;
+            color: #2b6cb0;
+        }
+        .info-box strong { color: #1a365d; }
+        .warn-box {
+            background: #fffbeb;
+            border: 1px solid #fefcbf;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 16px 0;
+            color: #975a16;
+        }
+        .param-list { list-style: none; padding: 0; }
+        .param-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #edf2f7;
+        }
+        .param-list li:last-child { border-bottom: none; }
+        .param-name { font-weight: 600; color: #2b6cb0; }
+        .param-type { color: #718096; font-size: 0.85em; margin-left: 6px; }
+        .toc { columns: 2; column-gap: 30px; }
+        .toc li { margin-bottom: 4px; break-inside: avoid; }
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #a0aec0;
+            font-size: 0.85em;
+            margin-top: 40px;
+            border-top: 1px solid #e2e8f0;
+        }
+        @media (max-width: 640px) {
+            .toc { columns: 1; }
+            header h1 { font-size: 1.6em; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <h1>MyFHIR - API FHIR R4 Patient</h1>
+        <p>Module OpenMRS d'interoperabilite FHIR pour les clients mycashier</p>
+        <span class="badge">FHIR R4 &middot; HAPI FHIR 5.4.0</span>
+    </div>
+</header>
+
+<nav>
+    <div class="container">
+        <a href="#apercu">Apercu</a>
+        <a href="#base-url">Base URL</a>
+        <a href="#mapping">Mapping</a>
+        <a href="#endpoints">Endpoints</a>
+        <a href="#metadata">Metadata</a>
+        <a href="#read">Lire</a>
+        <a href="#search">Chercher</a>
+        <a href="#create">Creer</a>
+        <a href="#update">Modifier</a>
+        <a href="#exemples">Exemples</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- APERCU -->
+    <section id="apercu">
+        <h2>Apercu</h2>
+        <div class="card">
+            <p>Le module <strong>myfhir</strong> expose les <code>Client</code> du module <strong>mycashier</strong> sous forme de ressources <strong>FHIR R4 Patient</strong>. Il fournit automatiquement :</p>
+            <ul style="margin: 12px 0 0 20px;">
+                <li>Content negotiation JSON / XML FHIR</li>
+                <li>CapabilityStatement via <code>/metadata</code></li>
+                <li>Gestion des erreurs via <code>OperationOutcome</code></li>
+                <li>Rendu HTML en navigateur (ResponseHighlighterInterceptor)</li>
+                <li>Operations CRUD : Read, Search, Create, Update</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- BASE URL -->
+    <section id="base-url">
+        <h2>Base URL</h2>
+        <div class="card">
+            <p>Toutes les requetes FHIR sont relatives a cette URL de base :</p>
+            <span class="url">http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet</span>
+            <div class="info-box">
+                <strong>Astuce :</strong> Ouvrez cette URL dans un navigateur pour voir le JSON avec coloration syntaxique grace au ResponseHighlighterInterceptor de HAPI FHIR.
+            </div>
+        </div>
+    </section>
+
+    <!-- MAPPING -->
+    <section id="mapping">
+        <h2>Mapping Client &rarr; FHIR Patient</h2>
+        <div class="card">
+            <p>Correspondance entre les champs <code>Client.java</code> (mycashier) et la ressource <strong>FHIR Patient R4</strong> :</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Client (mycashier)</th>
+                        <th>FHIR Patient R4</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>uuid</code></td><td><code>id</code></td><td>Identifiant unique de la ressource</td></tr>
+                    <tr><td><code>patientId</code></td><td><code>identifier[mycashier]</code></td><td>Systeme: mycashier-client-id</td></tr>
+                    <tr><td><code>name</code></td><td><code>name.family</code></td><td>Nom de famille</td></tr>
+                    <tr><td><code>firstnames</code></td><td><code>name.given[]</code></td><td>Split par espaces</td></tr>
+                    <tr><td><code>sex</code></td><td><code>gender</code></td><td>M &rarr; male, F &rarr; female</td></tr>
+                    <tr><td><code>birthDate</code></td><td><code>birthDate</code></td><td>Format FHIR date</td></tr>
+                    <tr><td><code>address</code></td><td><code>address.text</code></td><td>Adresse en texte libre</td></tr>
+                    <tr><td><code>telephone</code></td><td><code>telecom[phone]</code></td><td>system = phone</td></tr>
+                    <tr><td><code>profession</code></td><td><code>extension[profession]</code></td><td>Extension custom</td></tr>
+                    <tr><td><code>situationMatrimoniale</code></td><td><code>maritalStatus.text</code></td><td>Texte libre</td></tr>
+                    <tr><td><code>accompagnant</code></td><td><code>contact[0].name.text</code></td><td>Personne accompagnante</td></tr>
+                    <tr><td><code>telephoneAccompagnant</code></td><td><code>contact[0].telecom[phone]</code></td><td>Tel. accompagnant</td></tr>
+                    <tr><td><code>retired</code></td><td><code>active</code></td><td>Inverse : 0 &rarr; true, 1 &rarr; false</td></tr>
+                    <tr><td><code>assuranceList</code></td><td><code>extension[assurance]</code></td><td>Extension repetable</td></tr>
+                    <tr><td><code>localDateTime</code></td><td><code>meta.lastUpdated</code></td><td>Date de derniere modification</td></tr>
+                    <tr><td><code>age</code>, <code>userId</code></td><td>&mdash;</td><td>Non mappes</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ENDPOINTS -->
+    <section id="endpoints">
+        <h2>Endpoints</h2>
+
+        <!-- METADATA -->
+        <div id="metadata" class="card endpoint-card get">
+            <div class="endpoint-title">
+                <span class="method-badge get">GET</span> Metadata (CapabilityStatement)
+            </div>
+            <span class="url">/metadata</span>
+            <p>Retourne le <strong>CapabilityStatement</strong> FHIR decrivant les capacites du serveur : ressources supportees, operations disponibles, version FHIR.</p>
+            <h3>Exemple de requete</h3>
+<pre>
+<span class="comment">// cURL</span>
+curl -H "Accept: application/fhir+json" \
+  http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/metadata
+</pre>
+            <h3>Reponse attendue</h3>
+<pre>
+{
+  <span class="key">"resourceType"</span>: <span class="string">"CapabilityStatement"</span>,
+  <span class="key">"status"</span>: <span class="string">"active"</span>,
+  <span class="key">"fhirVersion"</span>: <span class="string">"4.0.1"</span>,
+  <span class="key">"rest"</span>: [{
+    <span class="key">"mode"</span>: <span class="string">"server"</span>,
+    <span class="key">"resource"</span>: [{
+      <span class="key">"type"</span>: <span class="string">"Patient"</span>,
+      <span class="key">"interaction"</span>: [
+        { <span class="key">"code"</span>: <span class="string">"read"</span> },
+        { <span class="key">"code"</span>: <span class="string">"search-type"</span> },
+        { <span class="key">"code"</span>: <span class="string">"create"</span> },
+        { <span class="key">"code"</span>: <span class="string">"update"</span> }
+      ]
+    }]
+  }]
+}
+</pre>
+        </div>
+
+        <!-- READ -->
+        <div id="read" class="card endpoint-card get">
+            <div class="endpoint-title">
+                <span class="method-badge get">GET</span> Lire un Patient
+            </div>
+            <span class="url">/Patient/{uuid}</span>
+            <p>Recupere un patient unique par son UUID (identifiant du Client mycashier).</p>
+            <h3>Parametres</h3>
+            <ul class="param-list">
+                <li>
+                    <span class="param-name">{uuid}</span>
+                    <span class="param-type">string (path)</span>
+                    &mdash; UUID du client mycashier
+                </li>
+            </ul>
+            <h3>Exemple</h3>
+<pre>
+curl -H "Accept: application/fhir+json" \
+  http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/Patient/e4f3c2a1-1234-5678-9abc-def012345678
+</pre>
+            <h3>Reponse (200 OK)</h3>
+<pre>
+{
+  <span class="key">"resourceType"</span>: <span class="string">"Patient"</span>,
+  <span class="key">"id"</span>: <span class="string">"e4f3c2a1-1234-5678-9abc-def012345678"</span>,
+  <span class="key">"meta"</span>: {
+    <span class="key">"lastUpdated"</span>: <span class="string">"2025-03-15T10:30:00.000+00:00"</span>
+  },
+  <span class="key">"identifier"</span>: [{
+    <span class="key">"system"</span>: <span class="string">"http://myfhir.openmrs.org/fhir/mycashier-client-id"</span>,
+    <span class="key">"value"</span>: <span class="string">"42"</span>
+  }],
+  <span class="key">"active"</span>: <span class="bool">true</span>,
+  <span class="key">"name"</span>: [{
+    <span class="key">"family"</span>: <span class="string">"DUPONT"</span>,
+    <span class="key">"given"</span>: [<span class="string">"Jean"</span>, <span class="string">"Pierre"</span>]
+  }],
+  <span class="key">"telecom"</span>: [{
+    <span class="key">"system"</span>: <span class="string">"phone"</span>,
+    <span class="key">"value"</span>: <span class="string">"+241 077 123 456"</span>
+  }],
+  <span class="key">"gender"</span>: <span class="string">"male"</span>,
+  <span class="key">"birthDate"</span>: <span class="string">"1990-05-15"</span>,
+  <span class="key">"address"</span>: [{
+    <span class="key">"text"</span>: <span class="string">"Quartier Louis, Libreville"</span>
+  }],
+  <span class="key">"maritalStatus"</span>: {
+    <span class="key">"text"</span>: <span class="string">"Marie"</span>
+  },
+  <span class="key">"contact"</span>: [{
+    <span class="key">"name"</span>: { <span class="key">"text"</span>: <span class="string">"Marie Dupont"</span> },
+    <span class="key">"telecom"</span>: [{
+      <span class="key">"system"</span>: <span class="string">"phone"</span>,
+      <span class="key">"value"</span>: <span class="string">"+241 066 789 012"</span>
+    }]
+  }],
+  <span class="key">"extension"</span>: [
+    {
+      <span class="key">"url"</span>: <span class="string">"http://myfhir.openmrs.org/fhir/StructureDefinition/profession"</span>,
+      <span class="key">"valueString"</span>: <span class="string">"Enseignant"</span>
+    },
+    {
+      <span class="key">"url"</span>: <span class="string">"http://myfhir.openmrs.org/fhir/StructureDefinition/assurance"</span>,
+      <span class="key">"extension"</span>: [
+        { <span class="key">"url"</span>: <span class="string">"name"</span>, <span class="key">"valueString"</span>: <span class="string">"CNAMGS"</span> },
+        { <span class="key">"url"</span>: <span class="string">"numeroMatricule"</span>, <span class="key">"valueString"</span>: <span class="string">"MAT-2024-001"</span> },
+        { <span class="key">"url"</span>: <span class="string">"datePeremption"</span>, <span class="key">"valueString"</span>: <span class="string">"2026-12-31"</span> }
+      ]
+    }
+  ]
+}
+</pre>
+            <h3>Erreur (404 Not Found)</h3>
+<pre>
+{
+  <span class="key">"resourceType"</span>: <span class="string">"OperationOutcome"</span>,
+  <span class="key">"issue"</span>: [{
+    <span class="key">"severity"</span>: <span class="string">"error"</span>,
+    <span class="key">"code"</span>: <span class="string">"not-found"</span>,
+    <span class="key">"diagnostics"</span>: <span class="string">"Patient not found for UUID: xxx"</span>
+  }]
+}
+</pre>
+        </div>
+
+        <!-- SEARCH -->
+        <div id="search" class="card endpoint-card get">
+            <div class="endpoint-title">
+                <span class="method-badge get">GET</span> Chercher des Patients
+            </div>
+            <span class="url">/Patient?name={nom}&amp;gender={genre}</span>
+            <p>Recherche des patients par nom et/ou genre. Sans parametre, retourne tous les patients.</p>
+            <h3>Parametres de recherche</h3>
+            <ul class="param-list">
+                <li>
+                    <span class="param-name">name</span>
+                    <span class="param-type">string (optionnel)</span>
+                    &mdash; Recherche par nom (utilise <code>clientService.searchClients()</code>)
+                </li>
+                <li>
+                    <span class="param-name">gender</span>
+                    <span class="param-type">token (optionnel)</span>
+                    &mdash; Filtre par genre : <code>male</code> ou <code>female</code>
+                </li>
+            </ul>
+            <h3>Exemples</h3>
+<pre>
+<span class="comment"># Tous les patients</span>
+curl http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/Patient
+
+<span class="comment"># Recherche par nom</span>
+curl ".../fhirR4Servlet/Patient?name=Dupont"
+
+<span class="comment"># Recherche par genre</span>
+curl ".../fhirR4Servlet/Patient?gender=female"
+
+<span class="comment"># Combinaison nom + genre</span>
+curl ".../fhirR4Servlet/Patient?name=Dupont&gender=male"
+</pre>
+            <h3>Reponse (200 OK) - Bundle</h3>
+<pre>
+{
+  <span class="key">"resourceType"</span>: <span class="string">"Bundle"</span>,
+  <span class="key">"type"</span>: <span class="string">"searchset"</span>,
+  <span class="key">"total"</span>: <span class="number">2</span>,
+  <span class="key">"entry"</span>: [
+    {
+      <span class="key">"resource"</span>: {
+        <span class="key">"resourceType"</span>: <span class="string">"Patient"</span>,
+        <span class="key">"id"</span>: <span class="string">"e4f3c2a1-..."</span>,
+        <span class="key">"name"</span>: [{ <span class="key">"family"</span>: <span class="string">"DUPONT"</span>, <span class="key">"given"</span>: [<span class="string">"Jean"</span>] }],
+        <span class="key">"gender"</span>: <span class="string">"male"</span>
+        <span class="comment">// ... autres champs</span>
+      }
+    },
+    {
+      <span class="key">"resource"</span>: {
+        <span class="key">"resourceType"</span>: <span class="string">"Patient"</span>,
+        <span class="key">"id"</span>: <span class="string">"b7a8d3e2-..."</span>,
+        <span class="key">"name"</span>: [{ <span class="key">"family"</span>: <span class="string">"DUPONT"</span>, <span class="key">"given"</span>: [<span class="string">"Marie"</span>] }],
+        <span class="key">"gender"</span>: <span class="string">"female"</span>
+        <span class="comment">// ... autres champs</span>
+      }
+    }
+  ]
+}
+</pre>
+        </div>
+
+        <!-- CREATE -->
+        <div id="create" class="card endpoint-card post">
+            <div class="endpoint-title">
+                <span class="method-badge post">POST</span> Creer un Patient
+            </div>
+            <span class="url">/Patient</span>
+            <p>Cree un nouveau client dans mycashier a partir d'une ressource FHIR Patient.</p>
+            <h3>Headers requis</h3>
+            <ul class="param-list">
+                <li><span class="param-name">Content-Type</span> &mdash; <code>application/fhir+json</code></li>
+            </ul>
+            <h3>Corps de la requete</h3>
+<pre>
+{
+  <span class="key">"resourceType"</span>: <span class="string">"Patient"</span>,
+  <span class="key">"active"</span>: <span class="bool">true</span>,
+  <span class="key">"name"</span>: [{
+    <span class="key">"family"</span>: <span class="string">"MOUSSAVOU"</span>,
+    <span class="key">"given"</span>: [<span class="string">"Paul"</span>, <span class="string">"Andre"</span>]
+  }],
+  <span class="key">"telecom"</span>: [{
+    <span class="key">"system"</span>: <span class="string">"phone"</span>,
+    <span class="key">"value"</span>: <span class="string">"+241 077 555 000"</span>
+  }],
+  <span class="key">"gender"</span>: <span class="string">"male"</span>,
+  <span class="key">"birthDate"</span>: <span class="string">"1985-08-20"</span>,
+  <span class="key">"address"</span>: [{
+    <span class="key">"text"</span>: <span class="string">"Quartier Nzeng-Ayong, Libreville"</span>
+  }],
+  <span class="key">"maritalStatus"</span>: {
+    <span class="key">"text"</span>: <span class="string">"Celibataire"</span>
+  },
+  <span class="key">"extension"</span>: [{
+    <span class="key">"url"</span>: <span class="string">"http://myfhir.openmrs.org/fhir/StructureDefinition/profession"</span>,
+    <span class="key">"valueString"</span>: <span class="string">"Ingenieur"</span>
+  }]
+}
+</pre>
+            <h3>Exemple cURL</h3>
+<pre>
+curl -X POST \
+  -H "Content-Type: application/fhir+json" \
+  -d @patient.json \
+  http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/Patient
+</pre>
+            <h3>Reponse (201 Created)</h3>
+<pre>
+<span class="comment">// Headers</span>
+Location: http://localhost:8080/.../Patient/nouveau-uuid-genere
+
+<span class="comment">// Body : la ressource Patient creee avec son UUID</span>
+{
+  <span class="key">"resourceType"</span>: <span class="string">"Patient"</span>,
+  <span class="key">"id"</span>: <span class="string">"nouveau-uuid-genere"</span>,
+  ...
+}
+</pre>
+        </div>
+
+        <!-- UPDATE -->
+        <div id="update" class="card endpoint-card put">
+            <div class="endpoint-title">
+                <span class="method-badge put">PUT</span> Modifier un Patient
+            </div>
+            <span class="url">/Patient/{uuid}</span>
+            <p>Met a jour un client existant. Les champs non mappes (userId, localDateTime) sont preserves.</p>
+            <h3>Parametres</h3>
+            <ul class="param-list">
+                <li>
+                    <span class="param-name">{uuid}</span>
+                    <span class="param-type">string (path)</span>
+                    &mdash; UUID du client a modifier
+                </li>
+            </ul>
+            <h3>Exemple cURL</h3>
+<pre>
+curl -X PUT \
+  -H "Content-Type: application/fhir+json" \
+  -d '{
+    "resourceType": "Patient",
+    "id": "e4f3c2a1-1234-5678-9abc-def012345678",
+    "name": [{"family": "DUPONT", "given": ["Jean", "Paul"]}],
+    "gender": "male",
+    "telecom": [{"system": "phone", "value": "+241 077 999 888"}]
+  }' \
+  http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/Patient/e4f3c2a1-1234-5678-9abc-def012345678
+</pre>
+            <h3>Reponse (200 OK)</h3>
+            <p>Retourne la ressource Patient mise a jour.</p>
+            <h3>Erreur (404 Not Found)</h3>
+            <p>Si l'UUID ne correspond a aucun client, un <code>OperationOutcome</code> est retourne.</p>
+        </div>
+    </section>
+
+    <!-- EXEMPLES NAVIGATEUR -->
+    <section id="exemples">
+        <h2>Test rapide dans le navigateur</h2>
+        <div class="card">
+            <p>Ouvrez simplement ces URLs dans votre navigateur. Le <code>ResponseHighlighterInterceptor</code> affichera le JSON avec coloration syntaxique :</p>
+            <table>
+                <thead>
+                    <tr><th>Action</th><th>URL</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Verifier le serveur</td>
+                        <td><code>/moduleServlet/myfhir/fhirR4Servlet/metadata</code></td>
+                    </tr>
+                    <tr>
+                        <td>Lister tous les patients</td>
+                        <td><code>/moduleServlet/myfhir/fhirR4Servlet/Patient</code></td>
+                    </tr>
+                    <tr>
+                        <td>Lire un patient</td>
+                        <td><code>/moduleServlet/myfhir/fhirR4Servlet/Patient/{uuid}</code></td>
+                    </tr>
+                    <tr>
+                        <td>Chercher par nom</td>
+                        <td><code>/moduleServlet/myfhir/fhirR4Servlet/Patient?name=Dupont</code></td>
+                    </tr>
+                    <tr>
+                        <td>Chercher par genre</td>
+                        <td><code>/moduleServlet/myfhir/fhirR4Servlet/Patient?gender=male</code></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="warn-box">
+                <strong>Prerequis :</strong> Le module <strong>mycashier</strong> doit etre installe et demarre avant myfhir. Si mycashier n'est pas present, le module ne demarrera pas.
+            </div>
+        </div>
+    </section>
+
+    <!-- CODES ERREUR -->
+    <section id="erreurs">
+        <h2>Codes de reponse HTTP</h2>
+        <div class="card">
+            <table>
+                <thead>
+                    <tr><th>Code</th><th>Signification</th><th>Quand</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>200</code></td><td>OK</td><td>Read, Search, Update reussi</td></tr>
+                    <tr><td><code>201</code></td><td>Created</td><td>Create reussi</td></tr>
+                    <tr><td><code>404</code></td><td>Not Found</td><td>UUID inconnu (Read/Update)</td></tr>
+                    <tr><td><code>400</code></td><td>Bad Request</td><td>JSON FHIR invalide</td></tr>
+                    <tr><td><code>500</code></td><td>Internal Server Error</td><td>Erreur serveur</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- EXTENSIONS -->
+    <section id="extensions">
+        <h2>Extensions custom</h2>
+        <div class="card">
+            <table>
+                <thead>
+                    <tr><th>Extension</th><th>URL</th><th>Type</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Profession</td>
+                        <td><code>http://myfhir.openmrs.org/fhir/StructureDefinition/profession</code></td>
+                        <td><code>valueString</code></td>
+                    </tr>
+                    <tr>
+                        <td>Assurance</td>
+                        <td><code>http://myfhir.openmrs.org/fhir/StructureDefinition/assurance</code></td>
+                        <td>Extension complexe (name, numeroMatricule, datePeremption)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    MyFHIR Module &middot; OpenMRS &middot; FHIR R4 &middot; HAPI FHIR 5.4.0
+</footer>
+
+</body>
+</html>

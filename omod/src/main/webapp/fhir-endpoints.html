@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyFHIR - Endpoints FHIR R4</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; }
+        .header { background: linear-gradient(135deg, #d32f2f, #b71c1c); color: white; padding: 30px 40px; }
+        .header h1 { font-size: 28px; margin-bottom: 5px; }
+        .header p { opacity: 0.9; font-size: 14px; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .base-url { background: #263238; color: #80cbc4; padding: 15px 20px; border-radius: 8px; font-family: monospace; font-size: 14px; margin-bottom: 30px; }
+        .resource-section { background: white; border-radius: 8px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; }
+        .resource-title { padding: 18px 25px; font-size: 20px; font-weight: 600; border-bottom: 2px solid #eee; display: flex; align-items: center; gap: 10px; }
+        .resource-title .icon { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px; }
+        .patient-color { background: #1976d2; }
+        .mr-color { background: #388e3c; }
+        .mapping-color { background: #7b1fa2; }
+        .status-color { background: #f57c00; }
+        .route-color { background: #00838f; }
+        .endpoint { border-bottom: 1px solid #f0f0f0; padding: 18px 25px; display: flex; align-items: flex-start; gap: 15px; }
+        .endpoint:last-child { border-bottom: none; }
+        .endpoint:hover { background: #fafafa; }
+        .method { display: inline-block; padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 700; color: white; min-width: 60px; text-align: center; font-family: monospace; flex-shrink: 0; margin-top: 2px; }
+        .get { background: #1976d2; }
+        .post { background: #388e3c; }
+        .put { background: #f57c00; }
+        .endpoint-details { flex: 1; }
+        .endpoint-path { font-family: monospace; font-size: 14px; color: #333; margin-bottom: 4px; }
+        .endpoint-desc { font-size: 13px; color: #666; }
+        .params { margin-top: 8px; }
+        .param { display: inline-block; background: #e3f2fd; color: #1565c0; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-family: monospace; margin-right: 5px; margin-top: 3px; }
+        .param.required { background: #fce4ec; color: #c62828; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; margin-left: 8px; }
+        .badge-ok { background: #e8f5e9; color: #2e7d32; }
+        .badge-readonly { background: #fff3e0; color: #e65100; }
+        .badge-validate { background: #f3e5f5; color: #7b1fa2; }
+        .badge-new { background: #e3f2fd; color: #1565c0; }
+        .summary { background: white; border-radius: 8px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .summary h2 { font-size: 18px; margin-bottom: 15px; }
+        .summary h3 { font-size: 15px; margin: 20px 0 10px 0; color: #555; }
+        .summary p { font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 10px 12px; background: #f5f5f5; font-size: 13px; color: #666; border-bottom: 2px solid #ddd; }
+        td { padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 13px; }
+        .status-ok { color: #2e7d32; font-weight: 600; }
+        .status-partial { color: #f57c00; font-weight: 600; }
+        .status-absent { color: #c62828; font-weight: 600; }
+        .status-auto { color: #1565c0; font-weight: 600; }
+        .status-no { color: #999; }
+        .curl-section { background: #263238; color: #eee; border-radius: 6px; padding: 15px 18px; margin-top: 10px; font-family: monospace; font-size: 12px; line-height: 1.6; overflow-x: auto; white-space: pre; display: none; }
+        .json-section { background: #263238; color: #eee; border-radius: 6px; padding: 15px 18px; margin-top: 10px; font-family: monospace; font-size: 12px; line-height: 1.6; overflow-x: auto; white-space: pre; display: none; }
+        .toggle-curl { background: none; border: 1px solid #ccc; color: #666; padding: 3px 10px; border-radius: 4px; font-size: 11px; cursor: pointer; margin-top: 6px; }
+        .toggle-curl:hover { background: #f5f5f5; }
+        .toggle-json { background: none; border: 1px solid #7b1fa2; color: #7b1fa2; padding: 3px 10px; border-radius: 4px; font-size: 11px; cursor: pointer; margin-top: 6px; margin-right: 5px; }
+        .toggle-json:hover { background: #f3e5f5; }
+        .footer { text-align: center; padding: 20px; color: #999; font-size: 12px; }
+        .verdict-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin: 20px 0; }
+        .verdict-card { background: #f5f5f5; border-radius: 8px; padding: 20px; text-align: center; }
+        .verdict-card .number { font-size: 32px; font-weight: 700; }
+        .verdict-card .label { font-size: 12px; color: #666; margin-top: 5px; }
+        .verdict-ok .number { color: #2e7d32; }
+        .verdict-partial .number { color: #f57c00; }
+        .verdict-auto .number { color: #1565c0; }
+        .verdict-absent .number { color: #c62828; }
+        .scenario-box { background: #fff8e1; border-left: 4px solid #f57c00; padding: 15px 20px; border-radius: 0 6px 6px 0; margin: 15px 0; }
+        .scenario-box h4 { font-size: 14px; color: #e65100; margin-bottom: 8px; }
+        .scenario-box p { font-size: 13px; color: #555; margin: 3px 0; }
+        .section-divider { border: none; border-top: 3px solid #e0e0e0; margin: 40px 0; }
+        .section-header { background: linear-gradient(135deg, #37474f, #263238); color: white; padding: 20px 25px; border-radius: 8px; margin-bottom: 25px; }
+        .section-header h2 { font-size: 22px; margin-bottom: 5px; }
+        .section-header p { opacity: 0.8; font-size: 13px; }
+        .code { font-family: monospace; background: #f5f5f5; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+        .arrow { color: #999; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>MyFHIR Module - API FHIR R4</h1>
+    <p>Documentation des endpoints FHIR R4 disponibles | Mapping Cashier3 &rarr; FHIR | OpenMRS Module | Mars 2026</p>
+</div>
+
+<div class="container">
+
+    <div class="base-url">
+        Base URL : <strong>http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet</strong>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  TABLEAU RECAPITULATIF                                         -->
+    <!-- ============================================================= -->
+    <div class="summary">
+        <h2>Tableau r&eacute;capitulatif</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Resource</th>
+                    <th>Read</th>
+                    <th>Search</th>
+                    <th>Create</th>
+                    <th>Update</th>
+                    <th>$validate (ID)</th>
+                    <th>$validate (Body)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Patient</strong></td>
+                    <td class="status-ok">GET /{uuid}</td>
+                    <td class="status-ok">GET /</td>
+                    <td class="status-ok">POST /</td>
+                    <td class="status-ok">PUT /{uuid}</td>
+                    <td class="status-ok">GET /{uuid}/$validate</td>
+                    <td class="status-ok">POST /$validate</td>
+                </tr>
+                <tr>
+                    <td><strong>MedicationRequest</strong></td>
+                    <td class="status-ok">GET /{id}</td>
+                    <td class="status-ok">GET / <span class="badge badge-new">6 filtres</span></td>
+                    <td class="status-no">&#8212;</td>
+                    <td class="status-no">&#8212;</td>
+                    <td class="status-ok">GET /{id}/$validate</td>
+                    <td class="status-ok">POST /$validate</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  PATIENT ENDPOINTS                                             -->
+    <!-- ============================================================= -->
+    <div class="resource-section">
+        <div class="resource-title">
+            <div class="icon patient-color">P</div>
+            Patient
+            <span class="badge badge-ok">6 endpoints</span>
+        </div>
+
+        <!-- Read -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/Patient/<strong>{uuid}</strong></div>
+                <div class="endpoint-desc">Lire un patient par son UUID</div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section">curl http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/Patient/753fc608-3ce7-4d58-bc27-362a6ccb70b8</div>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/Patient</div>
+                <div class="endpoint-desc">Rechercher des patients (tous si aucun param&egrave;tre)</div>
+                <div class="params">
+                    <span class="param">name : string</span>
+                    <span class="param">gender : token (male | female)</span>
+                </div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section">curl "http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/Patient?name=Dupont&amp;gender=male"</div>
+            </div>
+        </div>
+
+        <!-- Create -->
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/Patient</div>
+                <div class="endpoint-desc">Cr&eacute;er un nouveau patient</div>
+                <div class="params">
+                    <span class="param required">Body : Patient JSON (requis)</span>
+                </div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section">curl -X POST http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/Patient \
+  -H "Content-Type: application/json" \
+  -d '{
+    "resourceType": "Patient",
+    "name": [{"family": "Dupont", "given": ["Jean"]}],
+    "gender": "male",
+    "birthDate": "1990-05-15",
+    "address": [{"text": "123 Rue Principale"}],
+    "telecom": [{"system": "phone", "value": "+243123456789"}],
+    "active": true
+  }'</div>
+            </div>
+        </div>
+
+        <!-- Update -->
+        <div class="endpoint">
+            <span class="method put">PUT</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/Patient/<strong>{uuid}</strong></div>
+                <div class="endpoint-desc">Mettre &agrave; jour un patient existant</div>
+                <div class="params">
+                    <span class="param required">Body : Patient JSON (requis)</span>
+                </div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section">curl -X PUT http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/Patient/753fc608-3ce7-4d58-bc27-362a6ccb70b8 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "resourceType": "Patient",
+    "id": "753fc608-3ce7-4d58-bc27-362a6ccb70b8",
+    "name": [{"family": "Dupont", "given": ["Jean-Pierre"]}],
+    "gender": "male",
+    "birthDate": "1990-05-15",
+    "address": [{"text": "456 Nouvelle Adresse"}],
+    "telecom": [{"system": "phone", "value": "+243987654321"}],
+    "active": true
+  }'</div>
+            </div>
+        </div>
+
+        <!-- Validate by ID -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/Patient/<strong>{uuid}</strong>/$validate <span class="badge badge-validate">$validate</span></div>
+                <div class="endpoint-desc">Valider un patient existant en base de donn&eacute;es</div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section">curl http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/Patient/753fc608-3ce7-4d58-bc27-362a6ccb70b8/\$validate</div>
+            </div>
+        </div>
+
+        <!-- Validate body -->
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/Patient/$validate <span class="badge badge-validate">$validate</span></div>
+                <div class="endpoint-desc">Valider un JSON Patient envoy&eacute; dans le body</div>
+                <div class="params">
+                    <span class="param required">Body : Patient JSON (requis)</span>
+                </div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section">curl -X POST http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/Patient/\$validate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "resourceType": "Patient",
+    "name": [{"family": "Test"}],
+    "gender": "male",
+    "birthDate": "2000-01-01"
+  }'</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  MEDICATIONREQUEST ENDPOINTS                                   -->
+    <!-- ============================================================= -->
+    <div class="resource-section">
+        <div class="resource-title">
+            <div class="icon mr-color">M</div>
+            MedicationRequest
+            <span class="badge badge-readonly">Lecture seule + $validate</span>
+            <span class="badge badge-new">8 endpoints</span>
+        </div>
+
+        <!-- Read -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/MedicationRequest/<strong>{prescriptionUuid-ligneId}</strong></div>
+                <div class="endpoint-desc">Lire une ligne de prescription par son ID composite (format : <span class="code">prescriptionUuid-ligneId</span>)</div>
+                <div class="params">
+                    <span class="param required">ID : prescriptionUuid-ligneId (requis)</span>
+                </div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section">curl http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/MedicationRequest/a1b2c3d4-e5f6-7890-abcd-ef1234567890-801</div>
+            </div>
+        </div>
+
+        <!-- Search all / by patient / by status -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/MedicationRequest?patient={patientId}&amp;status={status}</div>
+                <div class="endpoint-desc">Rechercher des prescriptions par patient et/ou statut</div>
+                <div class="params">
+                    <span class="param">patient : reference (patientId entier)</span>
+                    <span class="param">status : token (draft | active | completed)</span>
+                </div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section"># Toutes les prescriptions d'un patient
+curl "http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/MedicationRequest?patient=1042"
+
+# Filtrer par statut
+curl "http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/MedicationRequest?patient=1042&amp;status=active"
+
+# Toutes les prescriptions (sans filtre)
+curl "http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/MedicationRequest"</div>
+            </div>
+        </div>
+
+        <!-- Search by group-identifier -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/MedicationRequest?group-identifier={prescriptionId} <span class="badge badge-new">Nouveau</span></div>
+                <div class="endpoint-desc">Toutes les lignes d'une m&ecirc;me ordonnance (regroup&eacute;es par prescription_id)</div>
+                <div class="params">
+                    <span class="param">group-identifier : token (prescription_id entier)</span>
+                </div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section"># Retourne les 3 MedicationRequest de l'ordonnance #301
+curl "http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/MedicationRequest?group-identifier=301"</div>
+            </div>
+        </div>
+
+        <!-- Search by practitioner -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/MedicationRequest?authoring-practitioner={nom} <span class="badge badge-new">Nouveau</span></div>
+                <div class="endpoint-desc">Rechercher par nom du prescripteur</div>
+                <div class="params">
+                    <span class="param">authoring-practitioner : reference (nom ou username)</span>
+                </div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section">curl "http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/MedicationRequest?authoring-practitioner=Dr.Kofi"</div>
+            </div>
+        </div>
+
+        <!-- Search by date range -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/MedicationRequest?date=ge{date}&amp;date=le{date} <span class="badge badge-new">Nouveau</span></div>
+                <div class="endpoint-desc">Rechercher par plage de dates de prescription</div>
+                <div class="params">
+                    <span class="param">date : date (pr&eacute;fixe ge = &gt;=, le = &lt;=, eq = =)</span>
+                </div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section"># Prescriptions de f&eacute;vrier 2026
+curl "http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/MedicationRequest?date=ge2026-02-01&amp;date=le2026-02-28"
+
+# Combinaison : patient + date + statut
+curl "http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/MedicationRequest?patient=1042&amp;date=ge2026-02-24&amp;status=active"</div>
+            </div>
+        </div>
+
+        <!-- Validate by ID -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/MedicationRequest/<strong>{id}</strong>/$validate <span class="badge badge-validate">$validate</span></div>
+                <div class="endpoint-desc">Valider une prescription existante en base de donn&eacute;es. V&eacute;rifie les 4 champs obligatoires, la codification et la posologie.</div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section">curl http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/MedicationRequest/a1b2c3d4-e5f6-7890-abcd-ef1234567890-801/\$validate</div>
+            </div>
+        </div>
+
+        <!-- Validate body -->
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <div class="endpoint-details">
+                <div class="endpoint-path">/MedicationRequest/$validate <span class="badge badge-validate">$validate</span></div>
+                <div class="endpoint-desc">Valider un JSON MedicationRequest envoy&eacute; dans le body</div>
+                <div class="params">
+                    <span class="param required">Body : MedicationRequest JSON (requis)</span>
+                </div>
+                <button class="toggle-curl" onclick="toggleCurl(this)">Exemple curl</button>
+                <div class="curl-section">curl -X POST http://localhost:8080/openmrs/moduleServlet/myfhir/fhirR4Servlet/MedicationRequest/\$validate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "resourceType": "MedicationRequest",
+    "status": "active",
+    "intent": "order",
+    "medicationCodeableConcept": {"text": "Paracetamol 500mg"},
+    "subject": {"reference": "Patient/753fc608-3ce7-4d58-bc27-362a6ccb70b8"}
+  }'</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  SECTION : MAPPING CASHIER3 -> FHIR                           -->
+    <!-- ============================================================= -->
+    <hr class="section-divider">
+
+    <div class="section-header">
+        <h2>Mapping Ordonnance Cashier3 &rarr; FHIR MedicationRequest</h2>
+        <p>Analyse concr&egrave;te de la transformation des donn&eacute;es Cashier3 vers les ressources FHIR R4 &mdash; Mars 2026</p>
+    </div>
+
+    <!-- Sc&eacute;nario exemple -->
+    <div class="scenario-box">
+        <h4>Sc&eacute;nario exemple</h4>
+        <p><strong>Dr. Kofi MENSAH</strong> prescrit &agrave; <strong>M. Yao AGBEKO</strong> (patient ID: 1042) 3 m&eacute;dicaments le 24/02/2026.</p>
+        <p>1 Prescription Cashier3 (3 lignes) = <strong>3 MedicationRequest FHIR</strong> li&eacute;es par <span class="code">groupIdentifier</span></p>
+    </div>
+
+    <!-- Principe cl&eacute; -->
+    <div class="summary">
+        <h2>Principe de transformation</h2>
+        <p>Dans Cashier3, une ordonnance est stock&eacute;e dans la table <span class="code">prescription</span> avec N lignes dans <span class="code">ligne_prescription</span>.
+        En FHIR, chaque ligne devient un <strong>MedicationRequest</strong> ind&eacute;pendant, reli&eacute; aux autres par un <span class="code">groupIdentifier</span> commun (le prescription_id).</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Cashier3</th>
+                    <th></th>
+                    <th>FHIR R4</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1 <span class="code">prescription</span> (en-t&ecirc;te)</td>
+                    <td class="arrow">&rarr;</td>
+                    <td>Donn&eacute;es partag&eacute;es : subject, requester, authoredOn, groupIdentifier, status</td>
+                </tr>
+                <tr>
+                    <td>N <span class="code">ligne_prescription</span></td>
+                    <td class="arrow">&rarr;</td>
+                    <td>N <strong>MedicationRequest</strong> (1 par ligne)</td>
+                </tr>
+                <tr>
+                    <td><span class="code">my_drug</span> + <span class="code">my_drug_emballage</span></td>
+                    <td class="arrow">&rarr;</td>
+                    <td><span class="code">medication.concept</span> (coding CIP + texte DCI)</td>
+                </tr>
+                <tr>
+                    <td><span class="code">vente_drug</span></td>
+                    <td class="arrow">&rarr;</td>
+                    <td>MedicationDispense (Phase 3 &mdash; pas encore impl&eacute;ment&eacute;)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  MAPPING CHAMP PAR CHAMP                                       -->
+    <!-- ============================================================= -->
+    <div class="resource-section">
+        <div class="resource-title">
+            <div class="icon mapping-color">&#8614;</div>
+            Mapping champ par champ : En-t&ecirc;te &rarr; MedicationRequest
+        </div>
+        <div style="padding: 15px 25px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Attribut FHIR</th>
+                        <th>Source Cashier3</th>
+                        <th>Verdict</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="code">identifier</span></td>
+                        <td><span class="code">ligne_prescription.id</span> &rarr; system <span class="code">urn:cashier3:ligne-prescription</span></td>
+                        <td class="status-ok">OK</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">groupIdentifier</span></td>
+                        <td><span class="code">prescription.id</span> &rarr; system <span class="code">urn:cashier3:prescription</span></td>
+                        <td class="status-ok">OK</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">status</span> (1..1)</td>
+                        <td><span class="code">isAdraft</span> + <span class="code">validate</span> &rarr; draft / active / completed</td>
+                        <td class="status-ok">OK</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">intent</span> (1..1)</td>
+                        <td>Toujours <span class="code">"order"</span></td>
+                        <td class="status-auto">Auto</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">subject</span> (1..1)</td>
+                        <td><span class="code">prescription.patient</span> &rarr; <span class="code">Patient/{uuid}</span></td>
+                        <td class="status-ok">OK</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">requester</span></td>
+                        <td><span class="code">prescription.prescripteur</span> &rarr; <span class="code">Practitioner/{uuid}</span></td>
+                        <td class="status-ok">OK</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">authoredOn</span></td>
+                        <td><span class="code">prescription.datePrescription</span></td>
+                        <td class="status-ok">OK</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">medication</span> (1..1)</td>
+                        <td><span class="code">myDrug.name</span> / <span class="code">medExterneName</span> + coding CIP</td>
+                        <td class="status-partial">Partiel</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">dosageInstruction.text</span></td>
+                        <td><span class="code">lignePrescription.posologie</span> (texte libre)</td>
+                        <td class="status-ok">OK</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">dosageInstruction.route</span></td>
+                        <td><span class="code">lignePrescription.voie</span> + mapping SNOMED automatique</td>
+                        <td class="status-ok">OK</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">dosageInstruction.timing</span></td>
+                        <td>Inclus dans le texte libre &mdash; non structur&eacute;</td>
+                        <td class="status-absent">Absent</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">dosageInstruction.doseAndRate</span></td>
+                        <td>Inclus dans le texte libre &mdash; non structur&eacute;</td>
+                        <td class="status-absent">Absent</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">dispenseRequest.quantity</span></td>
+                        <td><span class="code">lignePrescription.quantite</span> + <span class="code">myDrug.unitePresentation</span></td>
+                        <td class="status-ok">OK</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">category</span></td>
+                        <td>Non stock&eacute;</td>
+                        <td class="status-absent">Absent</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">priority</span></td>
+                        <td>Non stock&eacute;</td>
+                        <td class="status-absent">Absent</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">encounter</span></td>
+                        <td>Non li&eacute; &agrave; une visite</td>
+                        <td class="status-absent">Absent</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">reason</span></td>
+                        <td>Non stock&eacute; (pas de diagnostic)</td>
+                        <td class="status-absent">Absent</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">substitution.allowed</span></td>
+                        <td>Non g&eacute;r&eacute;</td>
+                        <td class="status-absent">Absent</td>
+                    </tr>
+                    <tr>
+                        <td><span class="code">note</span></td>
+                        <td>Pas de champ commentaire</td>
+                        <td class="status-absent">Absent</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  MAPPING DU STATUT                                             -->
+    <!-- ============================================================= -->
+    <div class="resource-section">
+        <div class="resource-title">
+            <div class="icon status-color">S</div>
+            Mapping du statut Cashier3 &rarr; FHIR
+        </div>
+        <div style="padding: 15px 25px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>&Eacute;tat Cashier3</th>
+                        <th>Conditions</th>
+                        <th>Status FHIR</th>
+                        <th>Explication</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Brouillon</td>
+                        <td><span class="code">isAdraft = 1</span></td>
+                        <td><span class="code" style="background:#fff3e0; color:#e65100;">draft</span></td>
+                        <td>Ordonnance en cours de r&eacute;daction</td>
+                    </tr>
+                    <tr>
+                        <td>Finalis&eacute;e, non valid&eacute;e</td>
+                        <td><span class="code">isAdraft = 0, validate = 0</span></td>
+                        <td><span class="code" style="background:#e3f2fd; color:#1565c0;">active</span></td>
+                        <td>Prescrite, en attente de dispensation</td>
+                    </tr>
+                    <tr>
+                        <td>Valid&eacute;e et pay&eacute;e</td>
+                        <td><span class="code">validate = 1</span></td>
+                        <td><span class="code" style="background:#e8f5e9; color:#2e7d32;">completed</span></td>
+                        <td>Dispens&eacute;e et pay&eacute;e</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="status-no">Pas d'&eacute;quivalent dans C3</td>
+                        <td class="status-no">cancelled / on-hold / stopped / entered-in-error</td>
+                        <td class="status-no">Non impl&eacute;ment&eacute; (Phase 2)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  TABLE DE CORRESPONDANCE DES VOIES D'ADMINISTRATION            -->
+    <!-- ============================================================= -->
+    <div class="resource-section">
+        <div class="resource-title">
+            <div class="icon route-color">R</div>
+            Table de correspondance : Voie d'administration &rarr; SNOMED CT
+        </div>
+        <div style="padding: 15px 25px;">
+            <p style="font-size:13px; color:#666; margin-bottom:10px;">Le translator convertit automatiquement le texte libre de la voie en code SNOMED CT quand une correspondance existe.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Texte Cashier3</th>
+                        <th>Code SNOMED CT</th>
+                        <th>Display FHIR</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Orale / Oral / Per os</td><td><span class="code">26643006</span></td><td>Oral</td></tr>
+                    <tr><td>IV / Intraveineuse</td><td><span class="code">47625008</span></td><td>Intravenous</td></tr>
+                    <tr><td>IM / Intramusculaire</td><td><span class="code">78421000</span></td><td>Intramuscular</td></tr>
+                    <tr><td>SC / Sous-cutan&eacute;e</td><td><span class="code">34206005</span></td><td>Subcutaneous</td></tr>
+                    <tr><td>Rectale</td><td><span class="code">37161004</span></td><td>Rectal</td></tr>
+                    <tr><td>Cutan&eacute;e / Topique</td><td><span class="code">6064005</span></td><td>Topical</td></tr>
+                    <tr><td>Nasale</td><td><span class="code">46713006</span></td><td>Nasal</td></tr>
+                    <tr><td>Inhalation</td><td><span class="code">18679011000001101</span></td><td>Inhalation</td></tr>
+                    <tr><td>Sublinguale</td><td><span class="code">37839007</span></td><td>Sublingual</td></tr>
+                    <tr><td>Ophtalmique / Oculaire</td><td><span class="code">54485002</span></td><td>Ophthalmic</td></tr>
+                    <tr><td>Auriculaire</td><td><span class="code">10547007</span></td><td>Auricular</td></tr>
+                    <tr><td>Vaginale</td><td><span class="code">16857009</span></td><td>Vaginal</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  EXEMPLES JSON                                                 -->
+    <!-- ============================================================= -->
+    <div class="resource-section">
+        <div class="resource-title">
+            <div class="icon mr-color">J</div>
+            Exemples de r&eacute;ponses JSON FHIR
+        </div>
+
+        <!-- Exemple 1 : Amoxicilline -->
+        <div class="endpoint">
+            <div class="endpoint-details">
+                <div class="endpoint-path"><strong>Ligne 1 &mdash; Amoxicilline</strong> (m&eacute;dicament interne avec CIP)</div>
+                <div class="endpoint-desc">M&eacute;dicament pr&eacute;sent dans le stock Cashier3 &rarr; coding CIP + texte DCI + unit&eacute; de quantit&eacute;</div>
+                <button class="toggle-json" onclick="toggleCurl(this)">Voir le JSON FHIR</button>
+                <div class="curl-section">{
+  "resourceType": "MedicationRequest",
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890-801",
+  "identifier": [{
+    "system": "urn:cashier3:ligne-prescription",
+    "value": "801"
+  }],
+  "groupIdentifier": {
+    "system": "urn:cashier3:prescription",
+    "value": "301"
+  },
+  "status": "active",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [{
+      "system": "urn:cashier3:cip",
+      "code": "3400935AMOX",
+      "display": "AMOXICILLINE SANDOZ"
+    }],
+    "text": "Amoxicilline 500mg G&eacute;lule"
+  },
+  "subject": {
+    "reference": "Patient/uuid-patient-1042",
+    "display": "AGBEKO Yao"
+  },
+  "requester": {
+    "reference": "Practitioner/uuid-user-15",
+    "display": "MENSAH Kofi"
+  },
+  "authoredOn": "2026-02-24T09:30:00",
+  "dosageInstruction": [{
+    "text": "1 g&eacute;lule 3 fois par jour pendant 7 jours",
+    "route": {
+      "coding": [{
+        "system": "http://snomed.info/sct",
+        "code": "26643006",
+        "display": "Oral"
+      }],
+      "text": "Orale"
+    }
+  }],
+  "dispenseRequest": {
+    "quantity": {
+      "value": 21,
+      "unit": "G&eacute;lule"
+    }
+  }
+}</div>
+            </div>
+        </div>
+
+        <!-- Exemple 2 : Paracetamol (PRN) -->
+        <div class="endpoint">
+            <div class="endpoint-details">
+                <div class="endpoint-path"><strong>Ligne 2 &mdash; Parac&eacute;tamol</strong> (PRN / si besoin)</div>
+                <div class="endpoint-desc">Posologie conditionnelle (texte libre uniquement, asNeeded non structur&eacute;)</div>
+                <button class="toggle-json" onclick="toggleCurl(this)">Voir le JSON FHIR</button>
+                <div class="curl-section">{
+  "resourceType": "MedicationRequest",
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890-802",
+  "identifier": [{
+    "system": "urn:cashier3:ligne-prescription",
+    "value": "802"
+  }],
+  "groupIdentifier": {
+    "system": "urn:cashier3:prescription",
+    "value": "301"
+  },
+  "status": "active",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [{
+      "system": "urn:cashier3:cip",
+      "code": "3400935DOLI",
+      "display": "DOLIPRANE"
+    }],
+    "text": "Parac&eacute;tamol 1000mg Comprim&eacute;"
+  },
+  "subject": {
+    "reference": "Patient/uuid-patient-1042",
+    "display": "AGBEKO Yao"
+  },
+  "requester": {
+    "reference": "Practitioner/uuid-user-15",
+    "display": "MENSAH Kofi"
+  },
+  "authoredOn": "2026-02-24T09:30:00",
+  "dosageInstruction": [{
+    "text": "1 comprim&eacute; si douleur, max 3 par jour",
+    "route": {
+      "coding": [{
+        "system": "http://snomed.info/sct",
+        "code": "26643006",
+        "display": "Oral"
+      }],
+      "text": "Orale"
+    }
+  }],
+  "dispenseRequest": {
+    "quantity": {
+      "value": 16,
+      "unit": "Comprim&eacute;"
+    }
+  }
+}</div>
+            </div>
+        </div>
+
+        <!-- Exemple 3 : Vitamine C (externe) -->
+        <div class="endpoint">
+            <div class="endpoint-details">
+                <div class="endpoint-path"><strong>Ligne 3 &mdash; Vitamine C</strong> (m&eacute;dicament externe)</div>
+                <div class="endpoint-desc">M&eacute;dicament absent du stock &rarr; pas de coding CIP, texte libre uniquement</div>
+                <button class="toggle-json" onclick="toggleCurl(this)">Voir le JSON FHIR</button>
+                <div class="curl-section">{
+  "resourceType": "MedicationRequest",
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890-803",
+  "identifier": [{
+    "system": "urn:cashier3:ligne-prescription",
+    "value": "803"
+  }],
+  "groupIdentifier": {
+    "system": "urn:cashier3:prescription",
+    "value": "301"
+  },
+  "status": "active",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "text": "Vitamine C 1000mg Effervescent"
+  },
+  "subject": {
+    "reference": "Patient/uuid-patient-1042",
+    "display": "AGBEKO Yao"
+  },
+  "requester": {
+    "reference": "Practitioner/uuid-user-15",
+    "display": "MENSAH Kofi"
+  },
+  "authoredOn": "2026-02-24T09:30:00",
+  "dosageInstruction": [{
+    "text": "1 comprim&eacute; le matin pendant 14 jours",
+    "route": {
+      "coding": [{
+        "system": "http://snomed.info/sct",
+        "code": "26643006",
+        "display": "Oral"
+      }],
+      "text": "Orale"
+    }
+  }],
+  "dispenseRequest": {
+    "quantity": {
+      "value": 14
+    }
+  }
+}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  VERDICT ET ECARTS                                             -->
+    <!-- ============================================================= -->
+    <div class="summary">
+        <h2>Verdict : couverture du mapping</h2>
+
+        <div class="verdict-grid">
+            <div class="verdict-card verdict-ok">
+                <div class="number">8</div>
+                <div class="label">Champs OK<br>(mapping direct)</div>
+            </div>
+            <div class="verdict-card verdict-partial">
+                <div class="number">1</div>
+                <div class="label">Champs partiels<br>(donn&eacute;es mais format diff&eacute;rent)</div>
+            </div>
+            <div class="verdict-card verdict-auto">
+                <div class="number">1</div>
+                <div class="label">Auto-g&eacute;n&eacute;rables<br>(valeurs constantes)</div>
+            </div>
+            <div class="verdict-card verdict-absent">
+                <div class="number">9</div>
+                <div class="label">Champs absents<br>(pas de donn&eacute;e source)</div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Crit&egrave;re</th>
+                    <th>R&eacute;sultat</th>
+                    <th>D&eacute;tail</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>API FHIR minimale fonctionnelle ?</td>
+                    <td class="status-ok">OUI</td>
+                    <td>Les 4 &eacute;l&eacute;ments obligatoires (status, intent, medication, subject) sont couverts</td>
+                </tr>
+                <tr>
+                    <td>API FHIR interop&eacute;rable ?</td>
+                    <td class="status-partial">PARTIEL</td>
+                    <td>Code CIP disponible pour les m&eacute;dicaments internes. Codes SNOMED pour les voies. Pas de code ATC/RxNorm.</td>
+                </tr>
+                <tr>
+                    <td>Posologie exploitable ?</td>
+                    <td class="status-absent">NON</td>
+                    <td>Texte libre uniquement. Pas de timing/doseQuantity structur&eacute;s.</td>
+                </tr>
+                <tr>
+                    <td>Workflow complet ?</td>
+                    <td class="status-partial">PARTIEL</td>
+                    <td>3 statuts sur 8 (draft, active, completed). Pas d'annulation ni suspension.</td>
+                </tr>
+                <tr>
+                    <td>S&eacute;paration prescription/dispensation ?</td>
+                    <td class="status-absent">NON</td>
+                    <td>Cashier3 cr&eacute;e la VenteDrug en m&ecirc;me temps. MedicationDispense non impl&eacute;ment&eacute;.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  ELEMENTS MANQUANTS                                            -->
+    <!-- ============================================================= -->
+    <div class="summary">
+        <h2>&Eacute;l&eacute;ments FHIR manquants dans Cashier3</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>&Eacute;l&eacute;ment FHIR</th>
+                    <th>Impact</th>
+                    <th>Criticit&eacute;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td><strong>Posologie structur&eacute;e</strong><br><span class="code">timing, doseQuantity, frequency, bounds</span></td>
+                    <td>Pas d'alertes d'interaction, pas de calcul de dur&eacute;e</td>
+                    <td class="status-absent">Critique</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td><strong>Codes standards m&eacute;dicaments</strong><br><span class="code">ATC, RxNorm, SNOMED CT</span></td>
+                    <td>Interop&eacute;rabilit&eacute; limit&eacute;e (CIP disponible seulement)</td>
+                    <td class="status-absent">Critique</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td><strong>Cycle de vie complet</strong><br><span class="code">cancelled, on-hold, stopped, entered-in-error</span></td>
+                    <td>Impossible d'annuler ou suspendre proprement</td>
+                    <td class="status-partial">&Eacute;lev&eacute;</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td><strong>Lien encounter</strong><br><span class="code">Reference(Encounter)</span></td>
+                    <td>Pas de rattachement &agrave; une consultation</td>
+                    <td class="status-partial">Moyen</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td><strong>Raison de prescription</strong><br><span class="code">reason (CodeableReference)</span></td>
+                    <td>Pas de tra&ccedil;abilit&eacute; diagnostique</td>
+                    <td class="status-partial">Moyen</td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td><strong>Substitution</strong><br><span class="code">substitution.allowed</span></td>
+                    <td>Le pharmacien ne sait pas s'il peut remplacer</td>
+                    <td class="status-partial">Moyen</td>
+                </tr>
+                <tr>
+                    <td>7</td>
+                    <td><strong>Renouvellements</strong><br><span class="code">numberOfRepeatsAllowed</span></td>
+                    <td>Pas de gestion des ordonnances renouvelables</td>
+                    <td class="status-no">Faible</td>
+                </tr>
+                <tr>
+                    <td>8</td>
+                    <td><strong>Validit&eacute;</strong><br><span class="code">validityPeriod</span></td>
+                    <td>Pas de date d'expiration de l'ordonnance</td>
+                    <td class="status-no">Faible</td>
+                </tr>
+                <tr>
+                    <td>9</td>
+                    <td><strong>Notes / annotations</strong><br><span class="code">note[]</span></td>
+                    <td>Pas de commentaire libre du prescripteur</td>
+                    <td class="status-no">Faible</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  REGLES DE VALIDATION                                          -->
+    <!-- ============================================================= -->
+    <div class="summary">
+        <h2>R&egrave;gles de validation $validate</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Resource</th>
+                    <th>Champ</th>
+                    <th>S&eacute;v&eacute;rit&eacute;</th>
+                    <th>R&egrave;gle</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Patient</td><td>name</td><td>WARNING</td><td>Au moins un nom requis</td></tr>
+                <tr><td>Patient</td><td>name.family/text</td><td>WARNING</td><td>family ou text requis</td></tr>
+                <tr><td>Patient</td><td>gender</td><td>WARNING</td><td>Genre recommand&eacute;</td></tr>
+                <tr><td>Patient</td><td>birthDate</td><td>WARNING</td><td>Date de naissance recommand&eacute;e</td></tr>
+                <tr><td>Patient</td><td>identifier</td><td>WARNING</td><td>Identifiant recommand&eacute;</td></tr>
+                <tr><td>Patient</td><td>contact (pat-1)</td><td>ERROR</td><td>Doit avoir name, telecom, address ou organization</td></tr>
+                <tr><td>Patient</td><td>telecom</td><td>INFO</td><td>Moyen de contact recommand&eacute;</td></tr>
+                <tr><td>Patient</td><td>active</td><td>INFO</td><td>Consid&eacute;r&eacute; actif par d&eacute;faut</td></tr>
+                <tr style="background:#f5f5f5"><td colspan="4"></td></tr>
+                <tr><td>MedicationRequest</td><td>status</td><td>ERROR</td><td>Requis (1..1)</td></tr>
+                <tr><td>MedicationRequest</td><td>intent</td><td>ERROR</td><td>Requis (1..1)</td></tr>
+                <tr><td>MedicationRequest</td><td>medication[x]</td><td>ERROR</td><td>Requis (1..1)</td></tr>
+                <tr><td>MedicationRequest</td><td>subject</td><td>ERROR</td><td>Requis (1..1)</td></tr>
+                <tr><td>MedicationRequest</td><td>authoredOn</td><td>WARNING</td><td>Date de prescription recommand&eacute;e</td></tr>
+                <tr><td>MedicationRequest</td><td>dosageInstruction</td><td>WARNING</td><td>Posologie recommand&eacute;e</td></tr>
+                <tr><td>MedicationRequest</td><td>requester</td><td>WARNING</td><td>Prescripteur recommand&eacute;</td></tr>
+                <tr><td>MedicationRequest</td><td>dispenseRequest.quantity</td><td>WARNING</td><td>Quantit&eacute; &agrave; d&eacute;livrer recommand&eacute;e</td></tr>
+                <tr><td>MedicationRequest</td><td>medication coding</td><td>INFO</td><td>Codification standard recommand&eacute;e (CIP/ATC)</td></tr>
+                <tr><td>MedicationRequest</td><td>dosageInstruction.route coding</td><td>INFO</td><td>Code SNOMED recommand&eacute; pour la voie</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================================================= -->
+    <!--  PLAN D'ACTION                                                 -->
+    <!-- ============================================================= -->
+    <div class="summary">
+        <h2>Plan d'action pour combler les &eacute;carts</h2>
+
+        <h3>Phase 1 &mdash; API FHIR de fa&ccedil;ade (lecture seule) <span class="badge badge-ok">Impl&eacute;ment&eacute;e</span></h3>
+        <table>
+            <thead><tr><th>#</th><th>Action</th><th>Statut</th></tr></thead>
+            <tbody>
+                <tr><td>1.1</td><td>Service de mapping <span class="code">PrescriptionToMedicationRequestTranslator</span></td><td class="status-ok">Fait</td></tr>
+                <tr><td>1.2</td><td>Endpoint <span class="code">GET /MedicationRequest/{id}</span></td><td class="status-ok">Fait</td></tr>
+                <tr><td>1.3</td><td>Endpoint <span class="code">GET /MedicationRequest?group-identifier=301</span></td><td class="status-ok">Fait</td></tr>
+                <tr><td>1.4</td><td>Mapper les statuts <span class="code">isAdraft + validate &rarr; FHIR status</span></td><td class="status-ok">Fait</td></tr>
+                <tr><td>1.5</td><td>Mapper voie texte &rarr; code SNOMED (12 voies)</td><td class="status-ok">Fait</td></tr>
+                <tr><td>1.6</td><td>Recherche par patient, date, prescripteur</td><td class="status-ok">Fait</td></tr>
+                <tr><td>1.7</td><td>Op&eacute;ration <span class="code">$validate</span> enrichie</td><td class="status-ok">Fait</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Phase 2 &mdash; Structurer les donn&eacute;es (modifier la saisie Cashier3) <span class="badge badge-readonly">A venir</span></h3>
+        <table>
+            <thead><tr><th>#</th><th>Action</th><th>Changement</th></tr></thead>
+            <tbody>
+                <tr><td>2.1</td><td>Structurer la posologie</td><td>Ajouter dose_value, dose_unit, frequency, period, duration, as_needed &agrave; <span class="code">ligne_prescription</span></td></tr>
+                <tr><td>2.2</td><td>Coder la voie d'administration</td><td>Ajouter <span class="code">voie_code</span> + liste d&eacute;roulante dans le formulaire</td></tr>
+                <tr><td>2.3</td><td>Coder les m&eacute;dicaments</td><td>Ajouter <span class="code">atc_code</span>, <span class="code">snomed_code</span> &agrave; <span class="code">my_drug</span></td></tr>
+                <tr><td>2.4</td><td>Statut complet</td><td>Ajouter colonne <span class="code">status VARCHAR</span> avec tous les statuts FHIR</td></tr>
+            </tbody>
+        </table>
+
+        <h3>Phase 3 &mdash; D&eacute;coupler prescription et dispensation <span class="badge badge-readonly">A venir</span></h3>
+        <table>
+            <thead><tr><th>#</th><th>Action</th><th>Impact</th></tr></thead>
+            <tbody>
+                <tr><td>3.1</td><td>Supprimer cr&eacute;ation auto de VenteDrug</td><td>L'ordonnance existe ind&eacute;pendamment de la vente</td></tr>
+                <tr><td>3.2</td><td>Endpoint <span class="code">/dispensePrescription</span></td><td>Le pharmacien d&eacute;clenche la dispensation quand il est pr&ecirc;t</td></tr>
+                <tr><td>3.3</td><td>Mapper VenteDrug &rarr; MedicationDispense</td><td>Chaque dispensation est un acte tra&ccedil;able</td></tr>
+                <tr><td>3.4</td><td>Lier MedicationDispense &rarr; MedicationRequest</td><td>Via <span class="code">authorizingPrescription</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<div class="footer">
+    MyFHIR Module v1.0.0-SNAPSHOT | FHIR R4 | HAPI FHIR 5.4.0 | OpenMRS Platform 1.11.6 | Derni&egrave;re mise &agrave; jour : Mars 2026
+</div>
+
+<script>
+function toggleCurl(btn) {
+    var curlDiv = btn.nextElementSibling;
+    if (curlDiv.style.display === 'block') {
+        curlDiv.style.display = 'none';
+        btn.textContent = btn.classList.contains('toggle-json') ? 'Voir le JSON FHIR' : 'Exemple curl';
+    } else {
+        curlDiv.style.display = 'block';
+        btn.textContent = 'Masquer';
+    }
+}
+</script>
+
+</body>
+</html>
